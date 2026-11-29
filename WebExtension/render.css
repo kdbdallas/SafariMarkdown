@@ -38,8 +38,8 @@ body.mdv-body {
     z-index: 2147483647;
 }
 
-.mdv-toolbar button {
-    appearance: none;
+.mdv-toolbar label {
+    display: inline-block;
     padding: 5px 12px;
     border: 1px solid rgba(31, 35, 40, 0.15);
     border-radius: 6px;
@@ -47,42 +47,59 @@ body.mdv-body {
     color: #1f2328;
     font: 500 12px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
 }
 
-.mdv-toolbar button:hover {
+.mdv-toolbar label:hover {
     background: rgba(234, 238, 242, 0.95);
 }
 
-.mdv-toolbar button:focus-visible {
+.mdv-toolbar label:has(.mdv-raw-toggle:focus-visible) {
     outline: 2px solid #0969da;
     outline-offset: 2px;
 }
 
+/* The checkbox stays focusable and toggles natively; only the label is shown. */
+.mdv-toolbar .mdv-raw-toggle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.mdv-toolbar .mdv-raw-toggle:checked ~ .mdv-label-raw,
+.mdv-toolbar .mdv-raw-toggle:not(:checked) ~ .mdv-label-rendered {
+    display: none;
+}
+
 @media (prefers-color-scheme: dark) {
-    .mdv-toolbar button {
+    .mdv-toolbar label {
         border-color: rgba(240, 246, 252, 0.15);
         background: rgba(33, 38, 45, 0.9);
         color: #e6edf3;
     }
 
-    .mdv-toolbar button:hover {
+    .mdv-toolbar label:hover {
         background: rgba(48, 54, 61, 0.95);
     }
 
-    .mdv-toolbar button:focus-visible {
+    .mdv-toolbar label:has(.mdv-raw-toggle:focus-visible) {
         outline-color: #4493f8;
     }
 }
 
-/* Switching between rendered and raw views */
+/* Switching between rendered and raw views (driven by the toolbar checkbox) */
 
-body.mdv-body:not(.mdv-show-raw) > pre.mdv-raw {
+body.mdv-body:not(:has(.mdv-raw-toggle:checked)) > pre.mdv-raw {
     display: none;
 }
 
-body.mdv-show-raw > .mdv-article {
+body.mdv-body:has(.mdv-raw-toggle:checked) > .mdv-article {
     display: none;
 }
 

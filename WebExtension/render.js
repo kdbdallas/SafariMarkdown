@@ -12,7 +12,7 @@
         render(pre);
     } catch (error) {
         console.error("[Markdown Viewer] Rendering failed:", error);
-        document.body.classList.remove("mdv-body", "mdv-show-raw");
+        document.body.classList.remove("mdv-body");
         pre.style.visibility = "";
     }
 
@@ -125,22 +125,33 @@
         document.head.appendChild(meta);
     }
 
+    // The Raw/Rendered switch is a checkbox styled by render.css (via :has), not a
+    // button with a click listener. Pages served with a CSP `sandbox` directive,
+    // such as raw.githubusercontent.com, make WebKit drop every event listener,
+    // including the extension's, but a checkbox still toggles on its own.
     function toolbar() {
         const bar = document.createElement("div");
         bar.className = "mdv-toolbar";
-        const button = document.createElement("button");
-        button.type = "button";
-        const sync = () => {
-            const raw = document.body.classList.contains("mdv-show-raw");
-            button.textContent = raw ? "Rendered" : "Raw";
-            button.title = raw ? "Show rendered Markdown" : "Show Markdown source";
-        };
-        button.addEventListener("click", () => {
-            document.body.classList.toggle("mdv-show-raw");
-            sync();
-        });
-        sync();
-        bar.appendChild(button);
+
+        const label = document.createElement("label");
+        label.title = "Switch between rendered Markdown and source";
+
+        const toggle = document.createElement("input");
+        toggle.type = "checkbox";
+        toggle.className = "mdv-raw-toggle";
+        toggle.setAttribute("role", "switch");
+        toggle.setAttribute("aria-label", "Show Markdown source");
+
+        const showRaw = document.createElement("span");
+        showRaw.className = "mdv-label-raw";
+        showRaw.textContent = "Raw";
+
+        const showRendered = document.createElement("span");
+        showRendered.className = "mdv-label-rendered";
+        showRendered.textContent = "Rendered";
+
+        label.append(toggle, showRaw, showRendered);
+        bar.appendChild(label);
         return bar;
     }
 
