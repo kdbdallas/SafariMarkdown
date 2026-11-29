@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "Markdown Viewer",
     "description": "Shows Markdown files (.md) as formatted pages instead of plain text.",
-    "version": "1.0",
+    "version": "1.0.1",
 
     "icons": {
         "48": "images/icon-48.png",
