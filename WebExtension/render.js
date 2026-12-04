@@ -40,6 +40,8 @@
         document.body.classList.add("mdv-body");
         document.body.insertBefore(article, pre);
         document.body.insertBefore(toolbar(), article);
+        const contents = tableOfContents(article);
+        if (contents) document.body.insertBefore(contents, article);
 
         setTitle(article);
         scrollToHash();
@@ -69,12 +71,12 @@
 
     // GitHub-style heading ids so in-page links like [Install](#install) work.
     function addHeadingAnchors(root) {
-        const used = new Map();
+        const used = new Set();
         for (const heading of root.querySelectorAll("h1, h2, h3, h4, h5, h6")) {
             const base = slugify(heading.textContent) || "section";
-            const count = used.get(base) || 0;
-            used.set(base, count + 1);
-            const id = count === 0 ? base : `${base}-${count}`;
+            let id = base;
+            for (let count = 1; used.has(id); count++) id = `${base}-${count}`;
+            used.add(id);
             heading.id = id;
 
             const anchor = document.createElement("a");
@@ -153,6 +155,68 @@
         label.append(toggle, showRaw, showRendered);
         bar.appendChild(label);
         return bar;
+    }
+
+    // A drawer of heading links, opened by a checkbox for the same reason as the
+    // Raw/Rendered switch: event listeners don't run on sandboxed pages.
+    function tableOfContents(article) {
+        const entries = [...article.querySelectorAll("h1, h2, h3, h4, h5, h6")]
+            .map((heading) => ({
+                id: heading.id,
+                level: Number(heading.tagName[1]),
+                text: headingText(heading),
+            }))
+            .filter((entry) => entry.text);
+        if (entries.length < 2) return null;
+
+        const bar = document.createElement("div");
+        bar.className = "mdv-toolbar mdv-toc-bar";
+        const label = document.createElement("label");
+        label.title = "Table of contents";
+        const toggle = document.createElement("input");
+        toggle.type = "checkbox";
+        toggle.id = "mdv-toc-toggle";
+        toggle.className = "mdv-toc-toggle";
+        toggle.setAttribute("aria-label", "Table of contents");
+        const icon = document.createElement("span");
+        icon.className = "mdv-toc-icon";
+        label.append(toggle, icon);
+        bar.appendChild(label);
+
+        const nav = document.createElement("nav");
+        nav.className = "mdv-toc";
+        nav.setAttribute("aria-label", "Table of contents");
+        const topLevel = Math.min(...entries.map((entry) => entry.level));
+        for (const { id, level, text } of entries) {
+            const link = document.createElement("a");
+            link.className = `mdv-toc-level-${level - topLevel + 1}`;
+            link.href = `#${encodeURIComponent(id)}`;
+            link.textContent = text;
+            nav.appendChild(link);
+        }
+
+        // Clicking outside the drawer closes it when it covers the page.
+        const backdrop = document.createElement("label");
+        backdrop.className = "mdv-toc-backdrop";
+        backdrop.htmlFor = toggle.id;
+
+        // Where listeners do run, also close it after jumping to a section.
+        nav.addEventListener("click", (event) => {
+            if (event.target.closest("a") && matchMedia("(max-width: 1259px)").matches) {
+                toggle.checked = false;
+            }
+        });
+
+        const fragment = document.createDocumentFragment();
+        fragment.append(bar, nav, backdrop);
+        return fragment;
+    }
+
+    function headingText(heading) {
+        const copy = heading.cloneNode(true);
+        copy.querySelector(".mdv-anchor")?.remove();
+        for (const image of copy.querySelectorAll("img")) image.replaceWith(image.alt);
+        return copy.textContent.replace(/\s+/g, " ").trim();
     }
 
     function setTitle(article) {

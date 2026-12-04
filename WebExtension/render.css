@@ -57,13 +57,13 @@ body.mdv-body {
     background: rgba(234, 238, 242, 0.95);
 }
 
-.mdv-toolbar label:has(.mdv-raw-toggle:focus-visible) {
+.mdv-toolbar label:has(input:focus-visible) {
     outline: 2px solid #0969da;
     outline-offset: 2px;
 }
 
 /* The checkbox stays focusable and toggles natively; only the label is shown. */
-.mdv-toolbar .mdv-raw-toggle {
+.mdv-toolbar input {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -88,7 +88,7 @@ body.mdv-body {
         background: rgba(48, 54, 61, 0.95);
     }
 
-    .mdv-toolbar label:has(.mdv-raw-toggle:focus-visible) {
+    .mdv-toolbar label:has(input:focus-visible) {
         outline-color: #4493f8;
     }
 }
@@ -115,6 +115,149 @@ body.mdv-body > pre.mdv-raw {
     body.mdv-body > pre.mdv-raw {
         padding: 56px 16px 32px;
     }
+}
+
+/* Table of contents drawer (driven by the checkbox in .mdv-toc-bar) */
+
+.mdv-toc-bar {
+    right: auto;
+    left: 12px;
+}
+
+.mdv-toolbar.mdv-toc-bar label {
+    padding: 5px 8px;
+}
+
+.mdv-toc-icon {
+    display: block;
+    position: relative;
+    width: 14px;
+    height: 20px;
+    background: linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat;
+}
+
+.mdv-toc-icon::before,
+.mdv-toc-icon::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: currentColor;
+}
+
+.mdv-toc-icon::before {
+    top: 4.75px;
+}
+
+.mdv-toc-icon::after {
+    bottom: 4.75px;
+}
+
+.mdv-toc {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2147483646;
+    box-sizing: border-box;
+    width: 280px;
+    padding: 56px 12px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-right: 1px solid rgba(31, 35, 40, 0.15);
+    background: #f6f8fa;
+    font: 13px/18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 0.2s, visibility 0.2s;
+}
+
+body:has(> .mdv-toc-bar .mdv-toc-toggle:checked) > .mdv-toc {
+    visibility: visible;
+    transform: none;
+}
+
+.mdv-toc a {
+    display: block;
+    padding: 5px 8px;
+    border-radius: 6px;
+    color: #1f2328;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.mdv-toc a:hover {
+    background: rgba(129, 139, 152, 0.15);
+}
+
+.mdv-toc a:focus-visible {
+    outline: 2px solid #0969da;
+    outline-offset: -2px;
+}
+
+.mdv-toc .mdv-toc-level-1 { font-weight: 600; }
+.mdv-toc .mdv-toc-level-2 { padding-left: 20px; }
+.mdv-toc .mdv-toc-level-3 { padding-left: 32px; }
+.mdv-toc .mdv-toc-level-4 { padding-left: 44px; }
+.mdv-toc .mdv-toc-level-5 { padding-left: 56px; }
+.mdv-toc .mdv-toc-level-6 { padding-left: 68px; }
+
+.mdv-toc-backdrop {
+    display: none;
+}
+
+/* Keep headings clear of the fixed buttons after a jump. */
+.mdv-article :is(h1, h2, h3, h4, h5, h6) {
+    scroll-margin-top: 56px;
+}
+
+/* Push the page over only when the 980px article still fits beside the drawer.
+   Otherwise its text would rewrap and the reader would lose their place. */
+@media screen and (min-width: 1260px) {
+    body.mdv-body {
+        transition: padding-left 0.2s;
+    }
+
+    body.mdv-body:has(> .mdv-toc-bar .mdv-toc-toggle:checked):not(:has(.mdv-raw-toggle:checked)) {
+        padding-left: 280px;
+    }
+}
+
+@media (max-width: 1259px) {
+    body:has(> .mdv-toc-bar .mdv-toc-toggle:checked) > .mdv-toc-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 2147483645;
+        background: rgba(0, 0, 0, 0.4);
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .mdv-toc {
+        border-color: rgba(240, 246, 252, 0.15);
+        background: #151b23;
+    }
+
+    .mdv-toc a {
+        color: #e6edf3;
+    }
+
+    .mdv-toc a:focus-visible {
+        outline-color: #4493f8;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mdv-toc,
+    body.mdv-body {
+        transition: none;
+    }
+}
+
+body.mdv-body:has(.mdv-raw-toggle:checked) > :is(.mdv-toc-bar, .mdv-toc, .mdv-toc-backdrop) {
+    display: none;
 }
 
 /* Heading anchors, shown on hover like GitHub */
@@ -173,7 +316,9 @@ body.mdv-body > pre.mdv-raw {
 }
 
 @media print {
-    .mdv-toolbar {
+    .mdv-toolbar,
+    body > .mdv-toc,
+    body:has(> .mdv-toc-bar .mdv-toc-toggle:checked) > .mdv-toc-backdrop {
         display: none;
     }
 
